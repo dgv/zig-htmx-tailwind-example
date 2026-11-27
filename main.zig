@@ -53,22 +53,23 @@ pub fn main(init: std.process.Init) !void {
     try server.listen();
 }
 
-fn logStart() std.Io.Timestamp {
-    return std.Io.Clock.awake.now(global_io);
+fn logStart(io: std.Io) std.Io.Timestamp {
+    return std.Io.Clock.awake.now(io);
 }
 
 fn logEnd(req: *httpz.Request, start: std.Io.Timestamp) void {
-    const end = std.Io.Clock.awake.now(global_io);
+    const end = std.Io.Clock.awake.now(req.conn.io);
     const elapsed = start.durationTo(end);
+    const ms: f64 = @as(f64, @floatFromInt(elapsed.toNanoseconds())) / 1_000_000.0;
     var buf: [64]u8 = undefined;
     var w = std.Io.Writer.fixed(&buf);
     req.address.format(&w) catch {};
-    const addr_str = std.Io.Writer.buffered(&w);
-    std.log.info("{any} {s} from {s} {d}ms", .{ req.method, req.url.raw, addr_str, elapsed.toMilliseconds() });
+    const addr_str = w.buffered();
+    std.log.info("{any} {s} from {s} {d:.3}ms", .{ req.method, req.url.raw, addr_str, ms });
 }
 
 fn index(req: *httpz.Request, res: *httpz.Response) !void {
-    const start = logStart();
+    const start = logStart(req.conn.io);
     defer logEnd(req, start);
     var d = zmpl.Data.init(global_io, global_gpa);
     defer d.deinit();
@@ -82,14 +83,14 @@ fn index(req: *httpz.Request, res: *httpz.Response) !void {
 }
 
 fn cssGet(req: *httpz.Request, res: *httpz.Response) !void {
-    const start = logStart();
+    const start = logStart(req.conn.io);
     defer logEnd(req, start);
     res.content_type = .CSS;
     res.body = try res.arena.dupe(u8, css);
 }
 
 fn companyAdd(req: *httpz.Request, res: *httpz.Response) !void {
-    const start = logStart();
+    const start = logStart(req.conn.io);
     defer logEnd(req, start);
     var d = zmpl.Data.init(global_io, global_gpa);
     defer d.deinit();
@@ -103,7 +104,7 @@ fn companyAdd(req: *httpz.Request, res: *httpz.Response) !void {
 }
 
 fn companyEdit(req: *httpz.Request, res: *httpz.Response) !void {
-    const start = logStart();
+    const start = logStart(req.conn.io);
     defer logEnd(req, start);
     var d = zmpl.Data.init(global_io, global_gpa);
     defer d.deinit();
@@ -127,7 +128,7 @@ fn companyEdit(req: *httpz.Request, res: *httpz.Response) !void {
 }
 
 fn companyGet(req: *httpz.Request, res: *httpz.Response) !void {
-    const start = logStart();
+    const start = logStart(req.conn.io);
     defer logEnd(req, start);
     var d = zmpl.Data.init(global_io, global_gpa);
     defer d.deinit();
@@ -156,7 +157,7 @@ fn companyGet(req: *httpz.Request, res: *httpz.Response) !void {
 }
 
 fn companyPut(req: *httpz.Request, res: *httpz.Response) !void {
-    const start = logStart();
+    const start = logStart(req.conn.io);
     defer logEnd(req, start);
     var d = zmpl.Data.init(global_io, global_gpa);
     defer d.deinit();
@@ -184,7 +185,7 @@ fn companyPut(req: *httpz.Request, res: *httpz.Response) !void {
 }
 
 fn companyPost(req: *httpz.Request, res: *httpz.Response) !void {
-    const start = logStart();
+    const start = logStart(req.conn.io);
     defer logEnd(req, start);
     var d = zmpl.Data.init(global_io, global_gpa);
     defer d.deinit();
@@ -206,7 +207,7 @@ fn companyPost(req: *httpz.Request, res: *httpz.Response) !void {
 }
 
 fn companyDelete(req: *httpz.Request, res: *httpz.Response) !void {
-    const start = logStart();
+    const start = logStart(req.conn.io);
     defer logEnd(req, start);
     var d = zmpl.Data.init(global_io, global_gpa);
     defer d.deinit();
@@ -223,7 +224,7 @@ fn companyDelete(req: *httpz.Request, res: *httpz.Response) !void {
 }
 
 fn metrics(req: *httpz.Request, res: *httpz.Response) !void {
-    const start = logStart();
+    const start = logStart(req.conn.io);
     defer logEnd(req, start);
     res.content_type = .TEXT;
     return httpz.writeMetrics(res.writer());

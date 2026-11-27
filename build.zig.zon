@@ -5,12 +5,12 @@
     .minimum_zig_version = "0.16.0",
     .dependencies = .{
         .httpz = .{
-            .url = "git+https://github.com/karlseguin/http.zig?ref=zig-0.16#40be022616e50aa315ec9231bbc7a136ff3c1f33",
-            .hash = "httpz-0.0.0-PNVzrOO_BwDQuZej17hqyhdz7iGP671975A3uF8Ln3gu",
+            .url = "git+https://github.com/karlseguin/http.zig#7f059bdb7b9d95710a6acf831d8e8567e711b3ce",
+            .hash = "httpz-0.0.0-PNVzrHlxCQDpdlQobWLcKyzsE8D7wXMe1FirBoyXiB97",
         },
         .zmpl = .{
-            .url = "git+https://github.com/jetzig-framework/zmpl#2abf11e712362eaf810dd7844c663bb5d50ae538",
-            .hash = "zmpl-0.0.1-SYFGBqmyAwD3G2--wma0TX5U8qZpCYOvGEtQRDr9qP3A",
+            .url = "git+https://github.com/jetzig-framework/zmpl#9afb7bde4b5f3a0ba4aac2292acfe0b6c2a9ca30",
+            .hash = "zmpl-0.0.1-SYFGBvyzAwDqTbCtZG9vY3WiuV_XqYN6JRNQqarCdoe6",
         },
     },
     .paths = .{
